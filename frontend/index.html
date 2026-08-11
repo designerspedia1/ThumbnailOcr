@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>YouTube Thumbnail OCR</title>
+    <script src="https://js.puter.com/v2/"></script>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="app-header">
+        <div class="app-title">
+          <span class="logo">YT</span>
+          <div>
+            <h1>YouTube Thumbnail OCR</h1>
+            <p class="tagline">Extract text and titles from video thumbnails</p>
+          </div>
+        </div>
+      </header>
+
+      <nav class="tabs">
+        <button id="tab-extract" class="tab active" data-tab="extract">Extract</button>
+        <button id="tab-history" class="tab" data-tab="history">
+          History <span id="history-count" class="badge">0</span>
+        </button>
+      </nav>
+
+      <main>
+        <section id="panel-extract" class="panel active">
+          <form id="extract-form" class="extract-form">
+            <div class="input-row">
+              <input
+                id="video-url"
+                type="text"
+                placeholder="Paste a YouTube link, e.g. https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+                autocomplete="off"
+              />
+              <button id="extract-btn" type="submit" class="btn btn-primary">Extract</button>
+            </div>
+            <p id="form-error" class="form-error"></p>
+          </form>
+
+          <div id="loading" class="loading hidden">
+            <div class="spinner"></div>
+            <p>Fetching thumbnail, title and running OCR...</p>
+          </div>
+
+          <div id="result" class="result hidden">
+            <div class="result-thumb">
+              <img id="result-img" alt="Video thumbnail" />
+            </div>
+            <div class="result-body">
+              <div class="result-head">
+                <h2 id="result-title"></h2>
+                <div class="result-head-actions">
+                  <span id="result-engine" class="engine-badge hidden"></span>
+                  <button id="result-open" class="btn btn-ghost" target="_blank" rel="noopener">
+                    Watch on YouTube
+                  </button>
+                </div>
+              </div>
+              <div class="text-block">
+                <div class="text-block-head">
+                  <span>Extracted text</span>
+                  <button id="result-copy" class="btn btn-small">Copy</button>
+                </div>
+                <pre id="result-text" class="ocr-text"></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section id="panel-history" class="panel">
+          <div class="history-head">
+            <h2>Past extractions</h2>
+            <button id="clear-history" class="btn btn-danger btn-small">Clear all</button>
+          </div>
+          <div id="history-list" class="history-list"></div>
+          <div id="history-empty" class="empty hidden">
+            <p>No extractions yet.</p>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

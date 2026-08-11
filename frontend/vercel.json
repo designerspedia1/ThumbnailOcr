@@ -1,0 +1,8 @@
+{
+  "functions": {
+    "api/extract.js": {
+      "maxDuration": 30,
+      "runtime": "nodejs20.x"
+    }
+  }
+}
