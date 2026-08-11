@@ -2,6 +2,8 @@ const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || '';
 const VISION_MODEL = process.env.VISION_MODEL || 'amazon/nova-2-lite-v1';
 const YT_THUMB_BASE = 'https://img.youtube.com/vi';
 
+import { extractCleanedText } from './text.js';
+
 export function extractVideoId(url) {
   if (!url || typeof url !== 'string') return null;
   const trimmed = url.trim();
@@ -82,8 +84,7 @@ export async function extractTextFromImage(imageUrl) {
 
   const data = await res.json();
   const content = data?.choices?.[0]?.message?.content || '';
-  const cleaned = content.trim();
-  return cleaned === 'NO_TEXT' ? '' : cleaned;
+  return extractCleanedText(content);
 }
 
 export async function handleExtract(url) {

@@ -1,6 +1,8 @@
 const HISTORY_KEY = 'yt-thumb-ocr-history';
 const MAX_HISTORY = 100;
 
+import { extractCleanedText } from '../api/_lib/text.js';
+
 const els = {
   tabExtract: document.getElementById('tab-extract'),
   tabHistory: document.getElementById('tab-history'),
@@ -273,8 +275,7 @@ async function extractWithPuter(imageUrl) {
   );
   const content =
     (response && (response.message?.content || response.text || response.content)) || '';
-  const cleaned = String(content).trim();
-  return cleaned === 'NO_TEXT' ? '' : cleaned;
+  return extractCleanedText(content);
 }
 
 els.tabExtract.addEventListener('click', () => switchTab('extract'));
