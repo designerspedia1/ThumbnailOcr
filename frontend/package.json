@@ -8,6 +8,9 @@
     "build": "vite build",
     "preview": "vite preview"
   },
+  "dependencies": {
+    "@openrouter/sdk": "^0.2.4"
+  },
   "devDependencies": {
     "vite": "^5.4.11"
   }

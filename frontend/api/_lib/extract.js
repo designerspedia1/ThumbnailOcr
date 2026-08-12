@@ -1,7 +1,9 @@
 const OPENROUTER_API_KEY = process.env.OPENROUTER_API_KEY || '';
+const OPENROUTER_API_KEY_2 = process.env.OPENROUTER_API_KEY_2 || '';
 const VISION_MODEL = process.env.VISION_MODEL || 'amazon/nova-2-lite-v1';
 const YT_THUMB_BASE = 'https://img.youtube.com/vi';
 
+import { OpenRouter } from '@openrouter/sdk';
 import { extractCleanedText } from './text.js';
 
 export function extractVideoId(url) {
@@ -87,6 +89,34 @@ export async function extractTextFromImage(imageUrl) {
   return extractCleanedText(content);
 }
 
+export async function extractTextFromImageFallback(imageUrl) {
+  if (!OPENROUTER_API_KEY_2) {
+    throw new Error('OPENROUTER_API_KEY_2 is not set');
+  }
+
+  const openrouter = new OpenRouter({ apiKey: OPENROUTER_API_KEY_2 });
+
+  const result = await openrouter.chat.send({
+    model: VISION_MODEL,
+    maxTokens: 1000,
+    messages: [
+      {
+        role: 'user',
+        content: [
+          { type: 'image_url', imageUrl: { url: imageUrl } },
+          {
+            type: 'text',
+            text: 'Extract all the text visible in this image. Preserve line breaks between lines of text. If there is no readable text, respond with NO_TEXT. Return only the extracted text, nothing else.',
+          },
+        ],
+      },
+    ],
+  });
+
+  const content = result?.choices?.[0]?.message?.content || '';
+  return extractCleanedText(content);
+}
+
 export async function handleExtract(url) {
   const videoId = extractVideoId(url);
   if (!videoId) return { error: 'Invalid YouTube URL' };
@@ -98,11 +128,18 @@ export async function handleExtract(url) {
 
   let text = null;
   let visionError = null;
+  let engine = 'openrouter';
+
   try {
     text = await extractTextFromImage(thumbnail);
   } catch (err) {
-    visionError = err.message;
+    try {
+      text = await extractTextFromImageFallback(thumbnail);
+      engine = 'fallback';
+    } catch (err2) {
+      visionError = `${err.message} (fallback key failed: ${err2.message})`;
+    }
   }
 
-  return { videoId, title, thumbnail, text, visionError };
+  return { videoId, title, thumbnail, text, visionError, engine };
 }

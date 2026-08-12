@@ -1,8 +1,6 @@
 const HISTORY_KEY = 'yt-thumb-ocr-history';
 const MAX_HISTORY = 100;
 
-import { extractCleanedText } from '../api/_lib/text.js';
-
 const els = {
   tabExtract: document.getElementById('tab-extract'),
   tabHistory: document.getElementById('tab-history'),
@@ -117,7 +115,8 @@ function showResult(entry) {
   els.resultTitle.textContent = entry.title || '(No title available)';
   els.resultText.textContent = entry.text || '(No text detected in the thumbnail)';
   if (entry.engine) {
-    els.resultEngine.textContent = entry.engine === 'puter' ? 'via Puter backup' : 'via OpenRouter';
+    els.resultEngine.textContent =
+      entry.engine === 'fallback' ? 'via fallback key' : 'via OpenRouter';
     els.resultEngine.classList.remove('hidden');
   } else {
     els.resultEngine.classList.add('hidden');
@@ -148,18 +147,8 @@ async function extract(url) {
       throw new Error(data.error || 'Extraction failed');
     }
 
-    data.engine = 'openrouter';
-
     if (data.visionError) {
-      try {
-        data.text = await extractWithPuter(data.thumbnail);
-        data.engine = 'puter';
-        showToast('OpenRouter limit reached - used Puter backup');
-      } catch (err) {
-        throw new Error(
-          `${data.visionError} (Puter backup also failed: ${err.message})`
-        );
-      }
+      throw new Error(data.visionError);
     }
 
     showResult(data);
@@ -242,40 +231,6 @@ function renderHistory() {
 
 function updateHistoryBadge() {
   els.historyCount.textContent = loadHistory().length;
-}
-
-function puterReady() {
-  return typeof window.puter !== 'undefined' && !!window.puter.ai;
-}
-
-function waitForPuter(timeout = 15000) {
-  return new Promise((resolve, reject) => {
-    if (puterReady()) return resolve(window.puter);
-    const start = Date.now();
-    const timer = setInterval(() => {
-      if (puterReady()) {
-        clearInterval(timer);
-        resolve(window.puter);
-      } else if (Date.now() - start > timeout) {
-        clearInterval(timer);
-        reject(new Error('Puter.js failed to initialize'));
-      }
-    }, 200);
-  });
-}
-
-async function extractWithPuter(imageUrl) {
-  const puter = await waitForPuter();
-  const response = await puter.ai.chat(
-    'Extract all the text visible in this image. Preserve line breaks between lines of text. If there is no readable text, respond with NO_TEXT. Return only the extracted text, nothing else.',
-    {
-      model: 'gpt-4o-mini',
-      vision: { image: imageUrl },
-    }
-  );
-  const content =
-    (response && (response.message?.content || response.text || response.content)) || '';
-  return extractCleanedText(content);
 }
 
 els.tabExtract.addEventListener('click', () => switchTab('extract'));

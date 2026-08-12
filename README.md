@@ -6,9 +6,9 @@ A small web tool that takes a YouTube link and:
 - Fetches the video title
 - Extracts text from the thumbnail using a vision model via the
   [OpenRouter](https://openrouter.ai) API
-- Falls back to [Puter.js](https://puter.com) AI (`puter.ai.chat`) if the
-  OpenRouter key hits its limit (402/429 or any vision API error), so
-  extraction keeps working
+- Falls back to a second OpenRouter key (via the `@openrouter/sdk`) if the
+  primary key hits its limit (402/429 or any vision API error), so extraction
+  keeps working
 - Keeps a history of past extractions with the ability to view, copy, and delete them
 
 ## Project structure
@@ -25,10 +25,11 @@ A small web tool that takes a YouTube link and:
 - `start.sh` - Starts both local services. The Vite dev server proxies `/api` to
   the backend, so a single exposed port is enough.
 
-The frontend loads `https://js.puter.com/v2/`. When the OpenRouter vision call
-fails (e.g. `402` insufficient credits), the browser automatically falls back to
-`puter.ai.chat` to extract the text, and the result shows a "via Puter backup"
-badge.
+The vision model (default `amazon/nova-2-lite-v1`) is called with the primary
+OpenRouter key (`OPENROUTER_API_KEY`). If that call fails (e.g. `402`
+insufficient credits or `429` rate limit), the backend automatically retries
+using a second key (`OPENROUTER_API_KEY_2`) via the `@openrouter/sdk`, and the
+result shows a "via fallback key" badge.
 
 ## Run
 
@@ -65,6 +66,8 @@ Backend API: http://localhost:3001
    (the Vite app + `api/` function live there).
 4. Add the required environment variables:
    - `OPENROUTER_API_KEY` - your OpenRouter key (required)
+   - `OPENROUTER_API_KEY_2` - a second OpenRouter key used as fallback
+     (optional, needed for the automatic fallback to work)
    - `VISION_MODEL` - defaults to `amazon/nova-2-lite-v1`
 5. Deploy. The static site is served at your Vercel URL and the API is served
    at `/api/extract`. The function timeout is set to 30s via `vercel.json`.
@@ -78,4 +81,6 @@ Backend API: http://localhost:3001
    `/api/extract` to the function so the frontend works unchanged.
 4. Add the required environment variables:
    - `OPENROUTER_API_KEY` - your OpenRouter key (required)
+   - `OPENROUTER_API_KEY_2` - a second OpenRouter key used as fallback
+     (optional, needed for the automatic fallback to work)
    - `VISION_MODEL` - defaults to `amazon/nova-2-lite-v1`
